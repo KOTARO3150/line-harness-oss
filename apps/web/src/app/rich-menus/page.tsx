@@ -163,6 +163,13 @@ export default function RichMenusListPage() {
         title="リッチメニュー"
         description="LINE トーク画面下に表示されるメニュー。タブ切替対応。"
         action={
+          <div className="flex items-center gap-2">
+          <Link
+            href="/rich-menus/check"
+            className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+          >
+            古いメニューの点検
+          </Link>
           <Link
             href="/rich-menus/new"
             className="inline-flex items-center gap-1 px-4 py-2 text-white rounded-lg text-sm font-medium transition-opacity hover:opacity-90"
@@ -170,6 +177,7 @@ export default function RichMenusListPage() {
           >
             <span className="text-lg leading-none">+</span> 新規作成
           </Link>
+          </div>
         }
       />
 

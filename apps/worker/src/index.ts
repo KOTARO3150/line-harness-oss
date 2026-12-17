@@ -79,6 +79,7 @@ import dedupPreview from './routes/dedup-preview.js';
 import { profileRefresh } from './routes/profile-refresh.js';
 import { richMenuGroups } from './routes/rich-menu-groups.js';
 import { richMenuAudit } from './routes/rich-menu-audit.js';
+import { journeyFunnel } from './routes/journey-funnel.js';
 import adminVersion from './routes/admin-version.js';
 import adminUpdate from './routes/admin-update.js';
 import { consultationCharts } from './routes/consultation-charts.js';
@@ -222,6 +223,7 @@ app.route('/', profileRefresh);
 app.route('/', richMenuGroups);
 app.route('/', videoLibrary);
 app.route('/', richMenuAudit);
+app.route('/', journeyFunnel);
 app.route('/', orders);
 
 // Phase 5 (upgrade flow) — public build metadata endpoint. Mounted under

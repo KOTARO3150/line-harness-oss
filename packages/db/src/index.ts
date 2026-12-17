@@ -34,6 +34,7 @@ export * from './affiliate-attribution';
 export * from './affiliate-report';
 export * from './account-settings';
 export * from './video-library';
+export * from './journey-funnel';
 export * from './orders';
 
 /**

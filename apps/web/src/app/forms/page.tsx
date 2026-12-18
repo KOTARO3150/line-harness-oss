@@ -5,8 +5,9 @@ import type { Tag } from '@line-crm/shared'
 import Header from '@/components/layout/header'
 import { api, fetchApi, type FriendListItem } from '@/lib/api'
 import { useAccount } from '@/contexts/account-context'
+import { parseFormImport } from '@/lib/form-import'
 
-type FieldType = 'text' | 'tel' | 'email' | 'number' | 'textarea' | 'date' | 'select' | 'radio' | 'quantity'
+type FieldType = 'text' | 'tel' | 'email' | 'number' | 'textarea' | 'date' | 'select' | 'radio' | 'checkbox' | 'quantity'
 type ChartTarget = '' | 'customer_name' | 'customer_name_kana' | 'birth_date' | 'phone' | 'allergies' | 'current_medications' | 'safety_notes' | 'general_notes' | 'chief_complaint' | 'observations' | 'recommendation' | 'products' | 'usage_instructions' | 'follow_up_plan'
 type TagRuleOperator = 'equals' | 'contains' | 'not_empty'
 
@@ -60,6 +61,7 @@ const fieldTypeLabels: Record<FieldType, string> = {
   date: '日付',
   select: '選択リスト',
   radio: 'ひとつ選択',
+  checkbox: '複数選択',
   quantity: '商品の個数（予約表）',
 }
 
@@ -108,6 +110,9 @@ export default function FormsPage() {
   const [fields, setFields] = useState<FormField[]>(initialFields)
   const [replyMessage, setReplyMessage] = useState('')
   const [replyType, setReplyType] = useState<'text' | 'flex'>('text')
+  const [importOpen, setImportOpen] = useState(false)
+  const [importText, setImportText] = useState('')
+  const [importErrors, setImportErrors] = useState<string[]>([])
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingActive, setEditingActive] = useState(true)
   const [loading, setLoading] = useState(true)
@@ -268,6 +273,34 @@ export default function FormsPage() {
   }
 
   // 予約表のひな形を editor に流し込む。商品名を書き換えるだけで使える状態にする。
+  // 貼り付けた定義（Claude が作った問診シートなど）を editor に流し込む。
+  // 保存はしない。中身を確かめてから、いつもの「作成」ボタンで保存する。
+  const loadImport = () => {
+    const result = parseFormImport(importText)
+    if (!result.ok) {
+      setImportErrors(result.errors)
+      return
+    }
+    setEditingId(null)
+    setEditingActive(true)
+    setName(result.form.name)
+    setDescription(result.form.description)
+    setSelectedTagId('')
+    setNewTagName(result.form.tag)
+    setFields(result.form.fields.map((field) => ({ ...field })))
+    setReplyMessage(result.form.reply)
+    setReplyType('text')
+    setImportErrors([])
+    setImportText('')
+    setImportOpen(false)
+    setError('')
+    setSuccess(
+      `貼り付けた内容を読み込みました（質問${result.form.fields.length}個）。まだ保存していません。中身を確かめてから、いちばん下の「フォームと自動タグを作成」を押してください。` +
+        (result.notes.length > 0 ? `\n直したところ：${result.notes.join(' ')}` : ''),
+    )
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const loadOrderPreset = () => {
     setEditingId(null)
     setEditingActive(true)
@@ -359,7 +392,7 @@ export default function FormsPage() {
     if (!name.trim()) return setError('フォーム名を入力してください。')
     if (fields.length === 0) return setError('質問を1つ以上追加してください。')
     if (fields.some((field) => !field.label.trim())) return setError('質問文が空欄になっています。')
-    if (fields.some((field) => (field.type === 'select' || field.type === 'radio') && !(field.options || []).length)) return setError('選択式の質問には選択肢を1つ以上入力してください。')
+    if (fields.some((field) => (field.type === 'select' || field.type === 'radio' || field.type === 'checkbox') && !(field.options || []).length)) return setError('選択式の質問には選択肢を1つ以上入力してください。')
     if (fields.some((field) => field.tagRules?.some((rule) => !rule.tagId || (rule.operator !== 'not_empty' && !rule.value.trim())))) return setError('条件タグの条件値とタグを入力してください。')
 
     // Flex（JSON）の返信は、書式が崩れたまま保存すると送信時に JSON が
@@ -467,6 +500,11 @@ export default function FormsPage() {
               <h2 className="text-base font-semibold text-gray-900">1. {editingId ? '既存フォームを編集' : 'フォームの名前'}</h2>
               <div className="flex flex-wrap items-center gap-2">
                 {!editingId && (
+                  <button type="button" onClick={() => { setImportOpen((v) => !v); setImportErrors([]) }} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+                    貼り付けて作る
+                  </button>
+                )}
+                {!editingId && (
                   <button type="button" onClick={loadOrderPreset} className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100">
                     予約表のひな形を読み込む
                   </button>
@@ -474,6 +512,29 @@ export default function FormsPage() {
                 {editingId && <button type="button" onClick={resetEditor} className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50">編集をやめる</button>}
               </div>
             </div>
+            {importOpen && !editingId && (
+              <div className="mt-3 rounded-lg border border-gray-300 bg-gray-50 p-3">
+                <p className="text-xs text-gray-600">
+                  Claude が作ったフォームの定義（{'{'} から {'}'} まで）を、そのまま貼り付けてください。読み込むだけで、保存はまだしません。
+                </p>
+                <textarea
+                  value={importText}
+                  onChange={(e) => setImportText(e.target.value)}
+                  rows={8}
+                  className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-xs"
+                  placeholder='{ "name": "腹痛の問診シート", "fields": [ ... ] }'
+                />
+                {importErrors.length > 0 && (
+                  <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-red-700">
+                    {importErrors.map((msg) => <li key={msg}>{msg}</li>)}
+                  </ul>
+                )}
+                <div className="mt-2 flex gap-2">
+                  <button type="button" onClick={loadImport} disabled={!importText.trim()} className="rounded-lg bg-[#06C755] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">読み込む</button>
+                  <button type="button" onClick={() => { setImportOpen(false); setImportErrors([]) }} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-600">やめる</button>
+                </div>
+              </div>
+            )}
             <div className="mt-3 space-y-3">
               <input value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" placeholder="例：漢方相談フォーム" />
               <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" rows={2} placeholder="お客様に表示する説明" />
@@ -510,7 +571,7 @@ export default function FormsPage() {
                     </select>
                     <button type="button" onClick={() => removeField(index)} className="px-2 text-sm text-red-500 hover:text-red-700">削除</button>
                   </div>
-                  {(field.type === 'select' || field.type === 'radio') && (
+                  {(field.type === 'select' || field.type === 'radio' || field.type === 'checkbox') && (
                     <label className="mt-2 block text-xs font-medium text-gray-600">
                       選択肢（1行に1つ）
                       <textarea
@@ -636,7 +697,7 @@ export default function FormsPage() {
           </section>
 
           {error && <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-          {success && <div className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">{success}</div>}
+          {success && <div className="whitespace-pre-line rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">{success}</div>}
 
           <button type="submit" disabled={saving} className="w-full rounded-lg bg-[#06C755] px-4 py-3 text-sm font-semibold text-white hover:bg-[#05b84e] disabled:opacity-50">
             {saving ? (editingId ? '更新しています…' : '作成しています…') : (editingId ? '変更内容を保存' : 'フォームと自動タグを作成')}

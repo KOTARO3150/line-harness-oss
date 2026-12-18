@@ -1,0 +1,12 @@
+{
+  "name": "商品のご予約",
+  "description": "分かる範囲で大丈夫です。在庫を確認して、このLINEでご返事します。",
+  "fields": [
+    { "name": "customer_name", "label": "お名前", "type": "text", "required": true, "placeholder": "鈴木 太郎", "chartTarget": "customer_name" },
+    { "name": "phone", "label": "電話番号", "type": "tel", "required": true, "placeholder": "090-1234-5678", "chartTarget": "phone" },
+    { "name": "items", "label": "ご希望の商品と個数", "type": "textarea", "required": true, "placeholder": "例）〇〇を2箱　※分からなければ「前に飲んでいたもの」でも大丈夫です", "chartTarget": "products" },
+    { "name": "receive_method", "label": "お受け取り方法", "type": "radio", "required": true, "options": ["店頭で受け取る", "発送してほしい"] }
+  ],
+  "onSubmitMessageType": "text",
+  "onSubmitMessageContent": "ご予約ありがとうございます。\n下記の内容でお受けしました。\n\n{{answers}}\n\n在庫を確認して、このLINEでご連絡します。\nお支払いはお受け取りのときで大丈夫です。\n\n鈴木薬舗"
+}

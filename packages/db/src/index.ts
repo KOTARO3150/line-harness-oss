@@ -36,6 +36,7 @@ export * from './account-settings';
 export * from './video-library';
 export * from './journey-funnel';
 export * from './orders';
+export * from './send-pause';
 
 /**
  * Thin wrapper around D1Database.

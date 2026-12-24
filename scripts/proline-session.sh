@@ -4,6 +4,8 @@
 # 業務用の資料は KOTARO3150/line-harness-oss にある。開発用の ~/Developer/line-harness-oss
 # （取得元が別リポジトリで、手元の変更もある）には触らず、専用の置き場を使う。
 set -e
+# Claude Code の標準の入れ場所（PATH に無くても見つける）
+export PATH="$HOME/.local/bin:$PATH"
 OPS_DIR="${SUZUKI_OPS_DIR:-$HOME/Developer/suzuki-ops}"
 OPS_URL="https://github.com/KOTARO3150/line-harness-oss.git"
 

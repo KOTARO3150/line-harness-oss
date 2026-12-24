@@ -13,6 +13,7 @@ import {
 import { getFriendByLineUserId, getFriendById } from '@line-crm/db';
 import { addTagToFriend, enrollFriendInScenario } from '@line-crm/db';
 import { matchingConditionalTagIds } from '../services/form-field-rules.js';
+import { isPlausiblePhone, PHONE_HINT } from '../lib/phone.js';
 import type {
   Form as DbForm,
   FormSubmission as DbFormSubmission,
@@ -333,6 +334,15 @@ forms.post('/api/forms/:id/submit', async (c) => {
             400,
           );
         }
+      }
+    }
+
+    // 電話番号は、書いてあるときだけ形を確かめる（画面側と同じ基準）。
+    for (const field of fields) {
+      if (field.type !== 'tel') continue;
+      const val = submissionData[field.name];
+      if (typeof val === 'string' && val.trim() !== '' && !isPlausiblePhone(val)) {
+        return c.json({ success: false, error: `${field.label}：${PHONE_HINT}` }, 400);
       }
     }
 

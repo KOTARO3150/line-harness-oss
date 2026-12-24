@@ -15,6 +15,7 @@
 | L1 | 在庫リスト | — | TOWA レジ連携のあとに検討 | `monshin-sheet` |
 
 ## 完了（直近）
+- 2026-12-24：プロライン作業の起動は `~/Developer/suzuki-ops/scripts/proline-session.sh`（初回は clone から。docs/ops/proline/README.md）。
 - 2026-12-24：商品予約フォーム＋予約カード、登録時の概要メッセージ、電話番号チェック（PR #8）、
   お客様画面の見出し「鈴木薬舗」（PR #9）。本番の設定変更の記録は `docs/ops/2026-12-24-production-changes.md`。
 - スキル6つ（`.claude/skills/`）。

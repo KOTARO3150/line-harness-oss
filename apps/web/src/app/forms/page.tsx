@@ -6,6 +6,7 @@ import Header from '@/components/layout/header'
 import { api, fetchApi, type FriendListItem } from '@/lib/api'
 import { useAccount } from '@/contexts/account-context'
 import { parseFormImport } from '@/lib/form-import'
+import { PRODUCT_RESERVATION_FORM, buildFormCardFlex } from '@/lib/form-card'
 
 type FieldType = 'text' | 'tel' | 'email' | 'number' | 'textarea' | 'date' | 'select' | 'radio' | 'checkbox' | 'quantity'
 type ChartTarget = '' | 'customer_name' | 'customer_name_kana' | 'birth_date' | 'phone' | 'allergies' | 'current_medications' | 'safety_notes' | 'general_notes' | 'chief_complaint' | 'observations' | 'recommendation' | 'products' | 'usage_instructions' | 'follow_up_plan'
@@ -120,6 +121,7 @@ export default function FormsPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [copiedFormId, setCopiedFormId] = useState<string | null>(null)
+  const [copiedCardFormId, setCopiedCardFormId] = useState<string | null>(null)
   const [sendForm, setSendForm] = useState<HarnessForm | null>(null)
   const [friendSearch, setFriendSearch] = useState('')
   const [friends, setFriends] = useState<FriendListItem[]>([])
@@ -161,6 +163,20 @@ export default function FormsPage() {
     await navigator.clipboard.writeText(url)
     setCopiedFormId(form.id)
     window.setTimeout(() => setCopiedFormId(null), 2000)
+  }
+
+  // 自動返信の「Flex JSON 直書き」に貼る、フォームを開くボタン付きカードをコピーする。
+  const copyFormCard = async (form: HarnessForm) => {
+    const result = buildFormCardFlex(form, formUrl(form.id))
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+    await navigator.clipboard.writeText(result.json)
+    setError('')
+    setCopiedCardFormId(form.id)
+    setSuccess('LINE返信カードをコピーしました。自動返信の編集で「Flex JSON 直書き」を選び、中身を消してから貼り付けてください。')
+    window.setTimeout(() => setCopiedCardFormId(null), 2000)
   }
 
   const openSend = async (form: HarnessForm) => {
@@ -275,8 +291,13 @@ export default function FormsPage() {
   // 予約表のひな形を editor に流し込む。商品名を書き換えるだけで使える状態にする。
   // 貼り付けた定義（Claude が作った問診シートなど）を editor に流し込む。
   // 保存はしない。中身を確かめてから、いつもの「作成」ボタンで保存する。
-  const loadImport = () => {
-    const result = parseFormImport(importText)
+  const loadImport = () => applyImport(importText, '貼り付けた内容')
+
+  // 商品予約（かんたん版）：お客様に書いてもらうのは4つだけのひな形。
+  const loadProductPreset = () => applyImport(JSON.stringify(PRODUCT_RESERVATION_FORM), '商品予約（かんたん版）のひな形')
+
+  const applyImport = (text: string, sourceLabel: string) => {
+    const result = parseFormImport(text)
     if (!result.ok) {
       setImportErrors(result.errors)
       return
@@ -295,7 +316,7 @@ export default function FormsPage() {
     setImportOpen(false)
     setError('')
     setSuccess(
-      `貼り付けた内容を読み込みました（質問${result.form.fields.length}個）。まだ保存していません。中身を確かめてから、いちばん下の「フォームと自動タグを作成」を押してください。` +
+      `${sourceLabel}を読み込みました（質問${result.form.fields.length}個）。まだ保存していません。中身を確かめてから、いちばん下の「フォームと自動タグを作成」を押してください。` +
         (result.notes.length > 0 ? `\n直したところ：${result.notes.join(' ')}` : ''),
     )
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -502,6 +523,11 @@ export default function FormsPage() {
                 {!editingId && (
                   <button type="button" onClick={() => { setImportOpen((v) => !v); setImportErrors([]) }} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
                     貼り付けて作る
+                  </button>
+                )}
+                {!editingId && (
+                  <button type="button" onClick={loadProductPreset} className="rounded-lg border border-emerald-500 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+                    商品予約（かんたん版）
                   </button>
                 )}
                 {!editingId && (
@@ -734,6 +760,9 @@ export default function FormsPage() {
                     </button>
                     <button type="button" onClick={() => void openSend(form)} className="rounded-lg bg-[#06C755] px-3 py-2 text-xs font-semibold text-white hover:bg-[#05b84e]">
                       お客様へ送る
+                    </button>
+                    <button type="button" onClick={() => void copyFormCard(form)} className="col-span-2 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-medium text-purple-800 hover:bg-purple-100">
+                      {copiedCardFormId === form.id ? 'コピーしました' : 'LINE返信カードをコピー（自動返信に貼る用）'}
                     </button>
                     <button type="button" onClick={() => duplicateForm(form)} className="col-span-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-100">
                       これを複製して次の予約表を作る

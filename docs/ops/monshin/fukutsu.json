@@ -1,0 +1,159 @@
+{
+  "name": "腹痛の問診シート",
+  "description": "うまく説明できなくても大丈夫です。分かる範囲で選んでください。2〜3分で終わります。",
+  "tag": "問診_腹痛",
+  "fields": [
+    {
+      "name": "red_flags",
+      "label": "いま当てはまるものはありますか（いくつでも）",
+      "type": "checkbox",
+      "required": true,
+      "options": [
+        "急に始まった強い痛み",
+        "熱がある",
+        "便に血が混じる・便が黒い",
+        "吐き気や嘔吐が止まらない",
+        "お腹がかたく、押すとひどく痛む",
+        "妊娠の可能性がある",
+        "ここ最近、理由なく体重が減った",
+        "どれもない"
+      ],
+      "chartTarget": "safety_notes"
+    },
+    {
+      "name": "location",
+      "label": "痛むのはどのあたりですか",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "みぞおち",
+        "おへその周り",
+        "下腹",
+        "わき腹",
+        "場所があちこち動く"
+      ],
+      "chartTarget": "chief_complaint"
+    },
+    {
+      "name": "quality",
+      "label": "どんな痛みですか（近いものを全部）",
+      "type": "checkbox",
+      "required": true,
+      "options": [
+        "張る・ガスがたまる感じ",
+        "冷えてしくしく痛む",
+        "焼けるような感じ",
+        "刺すように同じ場所が痛む",
+        "鈍い痛みがずっと続く"
+      ],
+      "chartTarget": "chief_complaint"
+    },
+    {
+      "name": "warmth",
+      "label": "お腹を温めると",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "楽になる",
+        "悪くなる",
+        "変わらない・分からない"
+      ],
+      "chartTarget": "observations"
+    },
+    {
+      "name": "pressure",
+      "label": "お腹を手で押さえると",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "楽になる",
+        "いやな感じ・痛みが増す",
+        "変わらない・分からない"
+      ],
+      "chartTarget": "observations"
+    },
+    {
+      "name": "triggers",
+      "label": "痛くなりやすいとき（いくつでも）",
+      "type": "checkbox",
+      "required": false,
+      "options": [
+        "空腹のとき",
+        "食後",
+        "冷たい物のあと",
+        "脂っこい物・お酒のあと",
+        "ストレス・緊張したとき",
+        "生理の前後",
+        "疲れたとき",
+        "決まっていない"
+      ],
+      "chartTarget": "observations"
+    },
+    {
+      "name": "stool",
+      "label": "お通じはどうですか",
+      "type": "radio",
+      "required": true,
+      "options": [
+        "ふつう",
+        "ゆるい・下痢ぎみ",
+        "かたい・便秘ぎみ",
+        "便秘と下痢をくり返す"
+      ],
+      "chartTarget": "observations"
+    },
+    {
+      "name": "digestion",
+      "label": "お腹まわりで当てはまるもの（いくつでも）",
+      "type": "checkbox",
+      "required": false,
+      "options": [
+        "げっぷ・胸やけ",
+        "口が苦い・ねばる",
+        "のどがよく渇く",
+        "食欲がない",
+        "お腹が鳴る・ガスが多い",
+        "とくにない"
+      ],
+      "chartTarget": "observations"
+    },
+    {
+      "name": "body",
+      "label": "からだ全体で当てはまるもの（いくつでも）",
+      "type": "checkbox",
+      "required": false,
+      "options": [
+        "手足が冷える",
+        "顔がほてる・のぼせる",
+        "疲れやすい",
+        "眠りが浅い",
+        "イライラしやすい",
+        "気分が落ち込みやすい",
+        "とくにない"
+      ],
+      "chartTarget": "observations"
+    },
+    {
+      "name": "medications",
+      "label": "いま飲んでいるお薬・サプリ（なければ「なし」）",
+      "type": "textarea",
+      "required": true,
+      "chartTarget": "current_medications"
+    },
+    {
+      "name": "history",
+      "label": "持病・アレルギー（なければ「なし」）",
+      "type": "textarea",
+      "required": true,
+      "chartTarget": "allergies"
+    },
+    {
+      "name": "other",
+      "label": "そのほか伝えておきたいこと",
+      "type": "textarea",
+      "required": false,
+      "chartTarget": "general_notes"
+    }
+  ],
+  "reply": "ご記入ありがとうございます。\n下記の内容でお受けしました。\n\n{{answers}}\n\n内容を確認して、このLINEでご連絡します。\nよろしければ、舌の写真を1枚このトークに送ってください（明るい場所で、舌を軽く出した写真）。\n\n※強い痛みが急に出た、熱や血便があるなど、つらいときは無理をせず医療機関を受診してください。\n\n鈴木薬舗"
+}

@@ -14,4 +14,9 @@ fi
 cd "$OPS_DIR"
 git checkout -q main 2>/dev/null || true
 git pull -q --ff-only origin main || echo "（最新の取り込みに失敗。今ある資料で続けます）"
+if ! command -v claude >/dev/null 2>&1; then
+  echo "Claude Code（ターミナル版）が入っていません。次の1行で入れてから、もう一度このスクリプトを実行してください："
+  echo "  curl -fsSL https://claude.ai/install.sh | bash"
+  exit 1
+fi
 exec claude --chrome "docs/ops/STATUS.md を読み、ブラウザが必要な未完了の仕事を proline-ops スキルで進めて。"

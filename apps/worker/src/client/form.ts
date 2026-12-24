@@ -10,6 +10,8 @@
  * URL format: https://liff.line.me/{LIFF_ID}?page=form&id={FORM_ID}
  */
 
+import { isPlausiblePhone, PHONE_HINT } from '../lib/phone.js';
+
 declare const liff: {
   init(config: { liffId: string }): Promise<void>;
   isLoggedIn(): boolean;
@@ -927,6 +929,16 @@ function validateForm(): string | null {
     const d = new Date(parts[0], parts[1] - 1, parts[2]);
     if (isClosedDay(d)) {
       return `${field.label} が定休日（日曜・祝日）になっています。別の日をお選びください。`;
+    }
+  }
+
+  if (missing.length === 0) {
+    // 電話番号は、書いてあるときだけ形を確かめる（空欄は上の必須チェックに任せる）。
+    for (const field of formDef.fields) {
+      if (field.type !== 'tel') continue;
+      const el = document.querySelector<HTMLInputElement>(`[name="${field.name}"]`);
+      const v = (el?.value ?? '').trim();
+      if (v && !isPlausiblePhone(v)) return `${field.label}：${PHONE_HINT}`;
     }
   }
 
